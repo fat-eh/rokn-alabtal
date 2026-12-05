@@ -96,8 +96,7 @@
       flex-wrap: wrap;
     }
 
-    .brand-title { font-size: 1.15rem; font-weight: 900; margin: 0; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .brand-title { font-size: 1.2rem; font-weight: 900; margin: 0; }
 
     .child-switcher {
       display: grid;
@@ -172,7 +171,7 @@
       transition: width 0.25s ease;
     }
 
-    .task-item {
+    .task-item, .quick-perk-item {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -275,10 +274,7 @@
   <div class="child-bg-overlay" aria-hidden="true"></div>
 
   <header class="topbar">
-    <div>
-      <h1 class="brand-title">ركن الأبطال</h1>
-      <div class="brand-sub" id="hero-subtitle">عالم Sofia · 7 سنوات</div>
-    </div>
+    <h1 class="brand-title">ركن الأبطال</h1>
     <button id="btn-light" type="button">إضاءة: داكن</button>
   </header>
 
@@ -290,16 +286,16 @@
   <section id="view-tasks" class="view active">
     <div class="card">
       <div class="stats-grid">
-        <div class="stat-box"><span>الرصيد الحالي</span><strong id="st-points">0 نقطة</strong></div>
-        <div class="stat-box"><span>بطاقات صفراء اليوم</span><strong id="st-yellow">0 / 2</strong></div>
+        <div class="stat-box"><span>الرصيد الحالي</span><strong id="st-points">10 نقاط</strong></div>
+        <div class="stat-box"><span>بطاقات صفراء</span><strong id="st-yellow">0</strong></div>
         <div class="stat-box"><span>إنجاز اليوم</span><strong id="st-done">0 / 5</strong></div>
       </div>
       <div class="note" id="goal-label">التقدم نحو هدف الأسبوع: 0%</div>
       <div class="progress-wrap"><div id="goal-bar" class="progress-bar"></div></div>
       <div class="btn-row" style="margin-top:10px;">
-        <button id="btn-yellow" type="button" class="warn">بطاقة صفراء (تنبيه هادئ)</button>
+        <button id="btn-yellow" type="button" class="warn">بطاقة صفراء</button>
         <button id="btn-bonus" type="button" class="success">+2 مبادرة طيبة</button>
-        <button id="btn-reset-day" type="button">بداية يوم جديد</button>
+        <button id="btn-reset-week" type="button">أسبوع جديد (0 نقطة)</button>
       </div>
       <div id="action-msg" class="note"></div>
     </div>
@@ -310,22 +306,28 @@
     </div>
 
     <div class="card">
+      <h2 class="card-title">امتيازات وحوافز ضمن المهام</h2>
+      <div id="task-perks-container"></div>
+    </div>
+
+    <div class="card">
       <h2 class="card-title">سجل النشاط الأخير</h2>
-      <div id="logs-container" class="note">لا توجد حركات مسجلة بعد اليوم.</div>
+      <div id="logs-container" class="note">لا توجد حركات مسجلة بعد.</div>
     </div>
   </section>
 
   <section id="view-rewards" class="view">
     <div class="card">
-      <h2 class="card-title">المكافآت اليومية والأسبوعية</h2>
-      <div id="rewards-container"></div>
+      <h2 class="card-title">تحويل النقاط إلى مكافآت محددة</h2>
+      <div class="note" id="rewards-balance-note">رصيد النقاط المتاح: 10 نقاط</div>
+      <div id="rewards-container" style="margin-top:10px;"></div>
       <div id="reward-msg" class="note"></div>
     </div>
   </section>
 
   <section id="view-manage" class="view">
     <div class="card">
-      <h2 class="card-title">إدارة الرصيد والهدف (بقفل PIN)</h2>
+      <h2 class="card-title">لوحة الأدمن (بقفل PIN)</h2>
       <div id="pin-lock-box">
         <label for="pin-input">أدخل رمز PIN (الافتراضي: 1234)</label>
         <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="1234" />
@@ -338,10 +340,21 @@
       <div id="admin-controls" style="display:none; margin-top:10px;">
         <label for="goal-input">الهدف الأسبوعي للنقاط</label>
         <input id="goal-input" type="number" min="10" step="5" />
+
         <label for="points-input" style="margin-top:10px; display:block;">تعديل الرصيد الحالي مباشرة</label>
         <input id="points-input" type="number" min="0" step="1" />
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+        <div class="card-title" style="margin-bottom:6px;">إضافة مكافأة جديدة يحددها الأدمن</div>
+        <label for="new-reward-title">اسم المكافأة (مثال: خرجة مع أكل مشاوي)</label>
+        <input id="new-reward-title" type="text" placeholder="مثال: خرجة مع أكل مشاوي" />
+
+        <label for="new-reward-cost" style="margin-top:8px; display:block;">النقاط المطلوبة (مثال: 40)</label>
+        <input id="new-reward-cost" type="number" min="1" step="1" placeholder="40" />
+
         <div class="btn-row" style="margin-top:12px;">
-          <button id="btn-save-admin" type="button" class="primary">حفظ التعديلات</button>
+          <button id="btn-add-reward" type="button" class="success">إضافة المكافأة</button>
+          <button id="btn-save-admin" type="button" class="primary">حفظ الرصيد والهدف</button>
           <button id="btn-lock" type="button">قفل الإدارة</button>
         </div>
         <div id="admin-msg" class="note"></div>
@@ -357,7 +370,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "rukn_al_abtal_pwa_v1";
+      const STORAGE_KEY = "rukn_al_abtal_v3";
       const PIN_CODE = "1234";
 
       try {
@@ -385,9 +398,8 @@
         children: {
           mariam: {
             name: "مريم",
-            subtitle: "عالم Sofia · 7 سنوات",
             themeClass: "theme-sofia",
-            points: 12,
+            points: 10,
             yellowCards: 0,
             weeklyGoal: 45,
             logs: [],
@@ -409,15 +421,18 @@
               { id: "m_room", title: "ترتيب الغرفة والحقيبة المدرسية", pts: 2, done: false },
               { id: "m_help", title: "مساعدة الأم أو الأخ في البيت", pts: 2, done: false }
             ],
+            taskPerks: [
+              { id: "mp1", title: "قصة ما قبل النوم باختيار مريم", cost: 8 },
+              { id: "mp2", title: "20 دقيقة نشاط أو كرتون مفضل", cost: 10 }
+            ],
             rewards: [
-              { id: "mr1", title: "قصة ما قبل النوم باختيار مريم", type: "يومية", cost: 8 },
-              { id: "mr2", title: "20 دقيقة نشاط أو كرتون مفضل", type: "يومية", cost: 12 },
-              { id: "mr3", title: "نزهة عائلية أو اختيار حلوى نهاية الأسبوع", type: "أسبوعية", cost: 45 }
+              { id: "mr_movie", title: "مشاهدة فلم آخر الأسبوع", cost: 20 },
+              { id: "mr_outing", title: "خرجة", cost: 30 },
+              { id: "mr_grill", title: "خرجة مع أكل مشاوي", cost: 40 }
             ]
           },
           walid: {
             name: "وليد",
-            subtitle: "عالم Superman · 5 سنوات",
             themeClass: "theme-superman",
             points: 10,
             yellowCards: 0,
@@ -430,10 +445,14 @@
               { id: "w_listen", title: "الاستماع بهدوء والالتزام بالتعليمات", pts: 2, done: false },
               { id: "w_kind", title: "الرفق وحسن التعامل مع مريم", pts: 2, done: false }
             ],
+            taskPerks: [
+              { id: "wp1", title: "قصة بطل ما قبل النوم", cost: 8 },
+              { id: "wp2", title: "وقت لعب إضافي بالألعاب المفضلة", cost: 10 }
+            ],
             rewards: [
-              { id: "wr1", title: "قصة بطل ما قبل النوم", type: "يومية", cost: 8 },
-              { id: "wr2", title: "وقت لعب إضافي بالألعاب المفضلة", type: "يومية", cost: 10 },
-              { id: "wr3", title: "خرجة عائلية أو نشاط مميز نهاية الأسبوع", type: "أسبوعية", cost: 40 }
+              { id: "wr_movie", title: "مشاهدة فلم آخر الأسبوع", cost: 20 },
+              { id: "wr_outing", title: "خرجة", cost: 30 },
+              { id: "wr_grill", title: "خرجة مع أكل مشاوي", cost: 40 }
             ]
           }
         }
@@ -479,7 +498,6 @@
         document.body.classList.remove("theme-sofia", "theme-superman", "light-mode");
         document.body.classList.add(child.themeClass);
         if (state.lightMode) document.body.classList.add("light-mode");
-        el("hero-subtitle").textContent = child.subtitle;
         el("btn-light").textContent = state.lightMode ? "إضاءة: فاتح" : "إضاءة: داكن";
         el("tab-child-mariam").classList.toggle("active", state.activeChild === "mariam");
         el("tab-child-walid").classList.toggle("active", state.activeChild === "walid");
@@ -494,11 +512,43 @@
         logsBox.innerHTML = child.logs.map((entry) => `<div class="log-item"><span class="task-pts">${entry}</span></div>`).join("");
       }
 
+      function renderTaskPerks(child) {
+        const box = el("task-perks-container");
+        box.innerHTML = "";
+        (child.taskPerks || []).forEach((pk) => {
+          const row = document.createElement("div");
+          row.className = "quick-perk-item";
+          const canUse = child.points >= pk.cost;
+          row.innerHTML = `
+            <div>
+              <div class="task-title">${pk.title}</div>
+              <div class="task-pts">تتطلب ${pk.cost} نقاط</div>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = canUse ? "primary" : "";
+          btn.disabled = !canUse;
+          btn.textContent = "استخدام";
+          btn.addEventListener("click", () => {
+            if (child.points < pk.cost) return;
+            child.points -= pk.cost;
+            pushLog(child, `حافز المهام: ${pk.title} (-${pk.cost})`);
+            saveState();
+            renderTasks();
+            renderRewards();
+            el("action-msg").textContent = `تم تسجيل "${pk.title}" (-${pk.cost} نقاط) لـ ${child.name}.`;
+          });
+          row.appendChild(btn);
+          box.appendChild(row);
+        });
+      }
+
       function renderTasks() {
         const child = getChild();
         const doneCount = child.tasks.filter((t) => t.done).length;
         el("st-points").textContent = `${child.points} نقطة`;
-        el("st-yellow").textContent = `${child.yellowCards} / 2`;
+        el("st-yellow").textContent = `${child.yellowCards}`;
         el("st-done").textContent = `${doneCount} / ${child.tasks.length}`;
 
         const pct = Math.min(100, Math.max(0, Math.round((child.points / Math.max(1, child.weeklyGoal)) * 100)));
@@ -561,11 +611,13 @@
           container.appendChild(item);
         });
 
+        renderTaskPerks(child);
         renderLogs(child);
       }
 
       function renderRewards() {
         const child = getChild();
+        el("rewards-balance-note").textContent = `رصيد النقاط المتاح لـ ${child.name}: ${child.points} نقطة`;
         const container = el("rewards-container");
         container.innerHTML = "";
 
@@ -575,23 +627,23 @@
           const canRedeem = child.points >= rw.cost;
           row.innerHTML = `
             <div>
-              <div class="task-title">${rw.title}</div>
-              <div class="task-pts">مكافأة ${rw.type} · تتطلب ${rw.cost} نقطة (رصيدك: ${child.points})</div>
+              <div class="task-title">${rw.cost} نقطة = ${rw.title}</div>
+              <div class="task-pts">${canRedeem ? "جاهز للتحويل والاستبدال" : `ينقصك ${rw.cost - child.points} نقطة`}</div>
             </div>
           `;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = canRedeem ? "primary" : "";
           btn.disabled = !canRedeem;
-          btn.textContent = "استبدال";
+          btn.textContent = "تحويل النقاط";
           btn.addEventListener("click", () => {
             if (child.points < rw.cost) return;
             child.points -= rw.cost;
-            pushLog(child, `مكافأة: ${rw.title} (-${rw.cost})`);
+            pushLog(child, `تحويل ${rw.cost} نقطة إلى: ${rw.title}`);
             saveState();
             renderRewards();
             renderTasks();
-            el("reward-msg").textContent = `تم استبدال "${rw.title}" لـ ${child.name}.`;
+            el("reward-msg").textContent = `تم تحويل ${rw.cost} نقطة إلى "${rw.title}" لـ ${child.name}.`;
           });
           row.appendChild(btn);
           container.appendChild(row);
@@ -637,12 +689,12 @@
       el("btn-yellow").addEventListener("click", () => {
         const child = getChild();
         child.yellowCards += 1;
-        if (child.yellowCards <= 1) {
-          pushLog(child, "بطاقة صفراء أولى (تنبيه هادئ 0)");
-          el("action-msg").textContent = `بطاقة صفراء أولى (تنبيه هادئ) لـ ${child.name} بدون خصم نقاط.`;
+        if (child.yellowCards === 1) {
+          pushLog(child, "بطاقة صفراء (1) · تنبيه هادئ");
+          el("action-msg").textContent = `بطاقة صفراء رقم ${child.yellowCards} لـ ${child.name}: تنبيه هادئ بدون خصم نقاط.`;
         } else {
           child.points = Math.max(0, child.points - 1);
-          pushLog(child, `بطاقة صفراء رقم ${child.yellowCards} (-1)`);
+          pushLog(child, `بطاقة صفراء (${child.yellowCards}) · خصم (-1)`);
           el("action-msg").textContent = `بطاقة صفراء رقم ${child.yellowCards} لـ ${child.name}: خصم نقطة واحدة (-1) بهدوء.`;
         }
         saveState();
@@ -658,14 +710,16 @@
         renderTasks();
       });
 
-      el("btn-reset-day").addEventListener("click", () => {
+      el("btn-reset-week").addEventListener("click", () => {
         const child = getChild();
-        child.tasks.forEach((t) => { t.done = false; });
+        child.points = 0;
         child.yellowCards = 0;
-        pushLog(child, "بداية يوم جديد");
+        child.tasks.forEach((t) => { t.done = false; });
+        pushLog(child, "أسبوع جديد · الرصيد (0 نقطة)");
         saveState();
         renderTasks();
-        el("action-msg").textContent = `تمت تهيئة مهام اليوم والبطاقات الصفراء لـ ${child.name}.`;
+        renderRewards();
+        el("action-msg").textContent = `بدأ أسبوع جديد لـ ${child.name} برصيد 0 نقطة.`;
       });
 
       el("btn-unlock").addEventListener("click", () => {
@@ -690,17 +744,34 @@
         const child = getChild();
         const goalVal = parseInt(el("goal-input").value, 10);
         const ptsVal = parseInt(el("points-input").value, 10);
-        if (!isNaN(goalVal) && goalVal >= 10) {
-          child.weeklyGoal = goalVal;
-        }
-        if (!isNaN(ptsVal) && ptsVal >= 0) {
-          child.points = ptsVal;
-        }
+        if (!isNaN(goalVal) && goalVal >= 10) child.weeklyGoal = goalVal;
+        if (!isNaN(ptsVal) && ptsVal >= 0) child.points = ptsVal;
         pushLog(child, `تحديث الإدارة: الرصيد ${child.points} · الهدف ${child.weeklyGoal}`);
         saveState();
         renderTasks();
         renderRewards();
-        el("admin-msg").textContent = `تم حفظ إعدادات ${child.name} بنجاح.`;
+        el("admin-msg").textContent = `تم حفظ الرصيد والهدف لـ ${child.name}.`;
+      });
+
+      el("btn-add-reward").addEventListener("click", () => {
+        const child = getChild();
+        const titleVal = el("new-reward-title").value.trim();
+        const costVal = parseInt(el("new-reward-cost").value, 10);
+        if (!titleVal || isNaN(costVal) || costVal < 1) {
+          el("admin-msg").textContent = "أدخل اسم المكافأة وعدد النقاط بشكل صحيح.";
+          return;
+        }
+        child.rewards.push({
+          id: "rw_" + Date.now(),
+          title: titleVal,
+          cost: costVal
+        });
+        el("new-reward-title").value = "";
+        el("new-reward-cost").value = "";
+        pushLog(child, `إضافة مكافأة: ${costVal} نقطة = ${titleVal}`);
+        saveState();
+        renderRewards();
+        el("admin-msg").textContent = `تمت إضافة "${costVal} نقطة = ${titleVal}" لـ ${child.name}.`;
       });
 
       document.querySelectorAll(".bottom-nav button").forEach((btn) => {
