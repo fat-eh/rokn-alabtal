@@ -73,7 +73,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
@@ -83,7 +83,7 @@
       backdrop-filter: blur(6px);
     }
 
-    .brand-title { font-size: 1.2rem; font-weight: 900; margin: 0; }
+    .brand-title { font-size: 1.65rem; font-weight: 900; margin: 0; letter-spacing: 0.2px; }
 
     .child-switcher {
       display: grid;
@@ -93,13 +93,13 @@
     }
 
     .child-btn {
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 1rem;
       cursor: pointer;
       backdrop-filter: blur(6px);
     }
@@ -210,6 +210,7 @@
     button.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
     button.success { background: var(--ok); border-color: var(--ok); color: #ffffff; }
     button.warn { background: var(--warn); border-color: var(--warn); color: #0f172a; }
+    button.danger { background: var(--bad); border-color: var(--bad); color: #ffffff; }
     button.soft-hijab { background: #7e22ce; border-color: #c084fc; color: #ffffff; }
     button.soft-nohijab { background: #475569; border-color: #94a3b8; color: #ffffff; }
 
@@ -244,7 +245,7 @@
     .indicators-box ul { margin: 4px 0 0 0; padding-right: 18px; }
     .indicators-box li { margin-bottom: 4px; }
 
-    .reward-item, .log-item {
+    .reward-item, .log-item, .manage-task-row {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -254,6 +255,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .view { display: none; }
@@ -277,7 +279,7 @@
     .bottom-nav button { padding: 9px 6px; font-size: 0.84rem; }
     .bottom-nav button.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
 
-    input {
+    input, select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 11px;
@@ -302,8 +304,8 @@
   </header>
 
   <div class="child-switcher">
-    <button id="tab-child-mariam" type="button" class="child-btn sofia-tab active">مريم (7 سنوات)</button>
-    <button id="tab-child-walid" type="button" class="child-btn superman-tab">وليد (5 سنوات)</button>
+    <button id="tab-child-mariam" type="button" class="child-btn sofia-tab active">مريم</button>
+    <button id="tab-child-walid" type="button" class="child-btn superman-tab">وليد</button>
   </div>
 
   <section id="view-tasks" class="view active">
@@ -311,14 +313,18 @@
       <div class="stats-grid">
         <div class="stat-box"><span>الرصيد الحالي</span><strong id="st-points">0 نقطة</strong></div>
         <div class="stat-box"><span>بطاقات صفراء</span><strong id="st-yellow">0</strong></div>
-        <div class="stat-box"><span>إنجاز اليوم</span><strong id="st-done">0 / 5</strong></div>
+        <div class="stat-box"><span>بطاقات حمراء</span><strong id="st-red">0</strong></div>
       </div>
       <div class="note" id="goal-label">التقدم نحو هدف الأسبوع: 0%</div>
       <div class="progress-wrap"><div id="goal-bar" class="progress-bar"></div></div>
       <div class="btn-row" style="margin-top:10px;">
-        <button id="btn-yellow" type="button" class="warn">بطاقة صفراء</button>
+        <button id="btn-yellow" type="button" class="warn">بطاقة صفراء (-5)</button>
+        <button id="btn-red" type="button" class="danger">بطاقة حمراء (-10)</button>
         <button id="btn-bonus" type="button" class="success">+5 مبادرة طيبة</button>
-        <button id="btn-reset-week" type="button">أسبوع جديد (0 نقطة)</button>
+        <button id="btn-reset-week" type="button">أسبوع جديد (ترحيل الرصيد)</button>
+      </div>
+      <div id="next-batch-box" class="btn-row" style="margin-top:8px; display:none;">
+        <button id="btn-add-new-tasks" type="button" class="primary">تفعيل مهام جديدة (بعد إتمام المهام)</button>
       </div>
       <div id="action-msg" class="note"></div>
     </div>
@@ -367,6 +373,29 @@
         <label for="points-input" style="margin-top:10px; display:block;">تعديل الرصيد الحالي مباشرة</label>
         <input id="points-input" type="number" min="0" step="1" />
 
+        <div class="btn-row" style="margin-top:12px;">
+          <button id="btn-save-admin" type="button" class="primary">حفظ الرصيد والهدف</button>
+          <button id="btn-lock" type="button">قفل الإدارة</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+        <div class="card-title" style="margin-bottom:6px;">إضافة أو تعديل المهام</div>
+        <label for="edit-task-select">اختر مهمة لتعديلها (أو اتركه فارغاً لإضافة مهمة جديدة)</label>
+        <select id="edit-task-select"></select>
+
+        <label for="task-title-input" style="margin-top:8px; display:block;">اسم المهمة</label>
+        <input id="task-title-input" type="text" placeholder="مثال: مراجعة حفظ السورة" />
+
+        <label for="task-pts-input" style="margin-top:8px; display:block;">نقاط المهمة</label>
+        <input id="task-pts-input" type="number" min="1" step="1" placeholder="10" />
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button id="btn-save-task" type="button" class="success">حفظ المهمة (إضافة / تعديل)</button>
+          <button id="btn-new-task-mode" type="button">مهمة جديدة</button>
+        </div>
+
+        <div id="manage-tasks-list" style="margin-top:12px;"></div>
+
         <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
         <div class="card-title" style="margin-bottom:6px;">إضافة مكافأة جديدة يحددها الأدمن</div>
         <label for="new-reward-title">اسم المكافأة</label>
@@ -377,8 +406,6 @@
 
         <div class="btn-row" style="margin-top:12px;">
           <button id="btn-add-reward" type="button" class="success">إضافة المكافأة</button>
-          <button id="btn-save-admin" type="button" class="primary">حفظ الرصيد والهدف</button>
-          <button id="btn-lock" type="button">قفل الإدارة</button>
         </div>
         <div id="admin-msg" class="note"></div>
       </div>
@@ -393,7 +420,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "rukn_al_abtal_v6";
+      const STORAGE_KEY = "rukn_al_abtal_v8";
       const PIN_CODE = "1234";
       const PRAYERS_LIST = [
         { id: "fajr", label: "صلاة الفجر" },
@@ -402,6 +429,34 @@
         { id: "maghrib", label: "صلاة المغرب" },
         { id: "isha", label: "صلاة العشاء" }
       ];
+
+      const EXTRA_TASK_POOLS = {
+        mariam: [
+          "قراءة قصة قصيرة بصوت واضح (+10)",
+          "تجهيز ملابس الغد بنظام (+10)",
+          "مشاركة لعبة أو مساعدة صديق/أخ بهدوء (+10)",
+          "التدرب على كتابة أو مراجعة درس إضافي (+10)"
+        ],
+        walid: [
+          "ترتيب زاوية اللعب بالكامل (+10)",
+          "مساعدة مريم أو الأم في مهمة بسيطة (+10)",
+          "تلوين أو رسم صفحة جديدة بإتقان (+10)",
+          "الالتزام بالهدوء وقت الراحة (+10)"
+        ]
+      };
+
+      function getTodayKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+
+      function getWeekKey() {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), 0, 1);
+        const days = Math.floor((now - start) / 86400000);
+        const weekNum = Math.ceil((days + start.getDay() + 1) / 7);
+        return `${now.getFullYear()}-W${weekNum}`;
+      }
 
       try {
         const manifest = {
@@ -422,84 +477,87 @@
       } catch (_) {}
 
       function makeEmptyPrayers() {
-        return {
-          fajr: null,
-          dhuhr: null,
-          asr: null,
-          maghrib: null,
-          isha: null
-        };
+        return { fajr: null, dhuhr: null, asr: null, maghrib: null, isha: null };
+      }
+
+      function makeBaseTasks(childKey) {
+        if (childKey === "mariam") {
+          return [
+            { id: "m_prayer", title: "الصلاة (الصلوات الخمس)", pts: 10, done: false, isPrayer: true, hasHijabOption: true },
+            {
+              id: "m_self_rel",
+              title: "الاعتماد على النفس والثبات الانفعالي",
+              pts: 10,
+              done: false,
+              hasIndicators: true,
+              indicators: [
+                "الاستقلالية والمبادرة: إنجاز المهام الشخصية اليومية ذاتياً وبثقة دون تردد أو اتكالية غير مبررة.",
+                "الشجاعة وتجاوز المخاوف: مواجهة المواقف الاعتيادية والجديدة بهدوء وثبات، والتعبير بالكلمات الواضحة بدلاً من الخوف.",
+                "ضبط الانفعالات والتعبير الهادئ: التحلي بالهدوء وتجنب التذمر أو البكاء غير المبرر عند طلب الأشياء أو مواجهة المواقف البسيطة."
+              ]
+            },
+            { id: "m_quran", title: "صفحة من القرآن الكريم (كل صفحة = 2 نقطة)", ptsPerPage: 2, pages: 0, done: false, isQuran: true },
+            { id: "m_study", title: "إنجاز الواجبات المدرسية بتركيز", pts: 10, done: false },
+            { id: "m_room", title: "ترتيب الغرفة والحقيبة المدرسية", pts: 10, done: false }
+          ];
+        }
+        return [
+          { id: "w_prayer", title: "الصلاة (الصلوات الخمس)", pts: 10, done: false, isPrayer: true, hasHijabOption: false },
+          { id: "w_quran", title: "صفحة من القرآن الكريم (كل صفحة = 2 نقطة)", ptsPerPage: 2, pages: 0, done: false, isQuran: true },
+          { id: "w_hygiene", title: "غسل الأسنان واليدين والوجه بانتظام", pts: 10, done: false },
+          { id: "w_toys", title: "جمع الألعاب بعد اللعب", pts: 10, done: false },
+          { id: "w_kind", title: "الرفق وحسن التعامل مع مريم", pts: 10, done: false }
+        ];
+      }
+
+      function makeBaseRewards(prefix) {
+        return [
+          { id: `${prefix}_choice`, title: "اختيار نوع من المأكولات أو هدية من اختيارك (حلويات / مكسرات...)", cost: 10 },
+          { id: `${prefix}_movie`, title: "مشاهدة فلم آخر الأسبوع", cost: 20 },
+          { id: `${prefix}_outing`, title: "خرجة", cost: 30 },
+          { id: `${prefix}_grill`, title: "خرجة مع أكل مشاوي", cost: 40 },
+          { id: `${prefix}_grand`, title: "هدية كبرى أسبوعية", cost: 100 }
+        ];
       }
 
       const INITIAL_STATE = {
         activeChild: "mariam",
         lightMode: false,
         unlocked: false,
+        lastDay: getTodayKey(),
+        lastWeek: getWeekKey(),
         children: {
           mariam: {
             name: "مريم",
             themeKey: "sofia",
             points: 0,
             yellowCards: 0,
+            redCards: 0,
             weeklyGoal: 50,
+            batchRound: 1,
             logs: [],
             prayers: makeEmptyPrayers(),
-            tasks: [
-              { id: "m_prayer", title: "الصلاة (الصلوات الخمس)", pts: 10, done: false, isPrayer: true, hasHijabOption: true },
-              {
-                id: "m_self_rel",
-                title: "الاعتماد على النفس والثبات الانفعالي",
-                pts: 10,
-                done: false,
-                hasIndicators: true,
-                indicators: [
-                  "الاستقلالية والمبادرة: إنجاز المهام الشخصية اليومية ذاتياً وبثقة دون تردد أو اتكالية غير مبررة.",
-                  "الشجاعة وتجاوز المخاوف: مواجهة المواقف الاعتيادية والجديدة بهدوء وثبات، والتعبير بالكلمات الواضحة بدلاً من الخوف.",
-                  "ضبط الانفعالات والتعبير الهادئ: التحلي بالهدوء وتجنب التذمر أو البكاء غير المبرر عند طلب الأشياء أو مواجهة المواقف البسيطة."
-                ]
-              },
-              { id: "m_study", title: "إنجاز الواجبات المدرسية بتركيز", pts: 10, done: false },
-              { id: "m_room", title: "ترتيب الغرفة والحقيبة المدرسية", pts: 10, done: false },
-              { id: "m_help", title: "مساعدة الأم أو الأخ في البيت", pts: 10, done: false }
-            ],
+            tasks: makeBaseTasks("mariam"),
             taskPerks: [
-              { id: "mp1", title: "قصة ما قبل النوم باختيار مريم", cost: 8 },
-              { id: "mp2", title: "20 دقيقة نشاط أو كرتون مفضل", cost: 10 }
+              { id: "mp1", title: "قصة ما قبل النوم باختيار مريم", cost: 8 }
             ],
-            rewards: [
-              { id: "mr_choice", title: "اختيار نوع من المأكولات أو هدية من اختيارك (حلويات / مكسرات...)", cost: 10 },
-              { id: "mr_movie", title: "مشاهدة فلم آخر الأسبوع", cost: 20 },
-              { id: "mr_outing", title: "خرجة", cost: 30 },
-              { id: "mr_grill", title: "خرجة مع أكل مشاوي", cost: 40 },
-              { id: "mr_grand", title: "هدية كبرى أسبوعية", cost: 100 }
-            ]
+            rewards: makeBaseRewards("mr")
           },
           walid: {
             name: "وليد",
             themeKey: "superman",
             points: 0,
             yellowCards: 0,
+            redCards: 0,
             weeklyGoal: 50,
+            batchRound: 1,
             logs: [],
             prayers: makeEmptyPrayers(),
-            tasks: [
-              { id: "w_prayer", title: "الصلاة (الصلوات الخمس)", pts: 10, done: false, isPrayer: true, hasHijabOption: false },
-              { id: "w_hygiene", title: "غسل الأسنان واليدين والوجه بانتظام", pts: 10, done: false },
-              { id: "w_toys", title: "جمع الألعاب بعد اللعب", pts: 10, done: false },
-              { id: "w_listen", title: "الاستماع بهدوء والالتزام بالتعليمات", pts: 10, done: false },
-              { id: "w_kind", title: "الرفق وحسن التعامل مع مريم", pts: 10, done: false }
-            ],
+            tasks: makeBaseTasks("walid"),
             taskPerks: [
-              { id: "wp1", title: "قصة بطل ما قبل النوم", cost: 8 },
-              { id: "wp2", title: "وقت لعب إضافي بالألعاب المفضلة", cost: 10 }
+              { id: "wp1", title: "قصة بطل ما قبل النوم", cost: 8 }
             ],
-            rewards: [
-              { id: "wr_choice", title: "اختيار نوع من المأكولات أو هدية من اختيارك (حلويات / مكسرات...)", cost: 10 },
-              { id: "wr_movie", title: "مشاهدة فلم آخر الأسبوع", cost: 20 },
-              { id: "wr_outing", title: "خرجة", cost: 30 },
-              { id: "wr_grill", title: "خرجة مع أكل مشاوي", cost: 40 },
-              { id: "wr_grand", title: "هدية كبرى أسبوعية", cost: 100 }
-            ]
+            rewards: makeBaseRewards("wr")
           }
         }
       };
@@ -540,10 +598,63 @@
         return state.children[state.activeChild] || state.children.mariam;
       }
 
+      function resetDailyTasksForChild(child) {
+        child.prayers = makeEmptyPrayers();
+        child.tasks.forEach((t) => {
+          t.done = false;
+          if (t.isQuran) t.pages = 0;
+        });
+      }
+
+      function applyAutoPeriodRollover(currentState) {
+        const nowDay = getTodayKey();
+        const nowWeek = getWeekKey();
+        let changed = false;
+
+        if (!currentState.lastDay) currentState.lastDay = nowDay;
+        if (!currentState.lastWeek) currentState.lastWeek = nowWeek;
+
+        if (currentState.lastWeek !== nowWeek) {
+          ["mariam", "walid"].forEach((key) => {
+            const ch = currentState.children[key];
+            if (!ch) return;
+            const prevBalance = ch.points;
+            ch.points = prevBalance;
+            ch.yellowCards = 0;
+            ch.redCards = 0;
+            ch.batchRound = (ch.batchRound || 1) + 1;
+            resetDailyTasksForChild(ch);
+            if (prevBalance > 100) {
+              ch.rewards.push({
+                id: `week_bonus_${key}_${ch.batchRound}_${Date.now()}`,
+                title: `إضافة أسبوع 2 (تجاوز 100 نقطة في الأسبوع السابق) - هدية تميّز`,
+                cost: 100
+              });
+            }
+            pushLog(ch, `أسبوع جديد تلقائي · الرصيد المرحّل (${ch.points} نقطة)`);
+          });
+          currentState.lastWeek = nowWeek;
+          currentState.lastDay = nowDay;
+          changed = true;
+        } else if (currentState.lastDay !== nowDay) {
+          ["mariam", "walid"].forEach((key) => {
+            const ch = currentState.children[key];
+            if (!ch) return;
+            resetDailyTasksForChild(ch);
+            pushLog(ch, "يوم جديد تلقائي · تهيئة المهام اليومية");
+          });
+          currentState.lastDay = nowDay;
+          changed = true;
+        }
+
+        if (changed) saveState();
+      }
+
+      applyAutoPeriodRollover(state);
+
       function getPrayerPoints(child, prayerId) {
         const entry = child.prayers && child.prayers[prayerId];
-        if (!entry) return 0;
-        return entry.pts || 0;
+        return entry ? (entry.pts || 0) : 0;
       }
 
       function getCompletedPrayersCount(child) {
@@ -721,9 +832,7 @@
       function setPrayerEntry(child, prayer, mode, pts) {
         if (!child.prayers) child.prayers = makeEmptyPrayers();
         const prev = child.prayers[prayer.id];
-        if (prev) {
-          child.points = Math.max(0, child.points - (prev.pts || 0));
-        }
+        if (prev) child.points = Math.max(0, child.points - (prev.pts || 0));
         child.prayers[prayer.id] = { mode, pts };
         child.points += pts;
         syncPrayerTaskState(child);
@@ -769,9 +878,7 @@
           const info = document.createElement("div");
           let statusTxt = task.hasHijabOption ? "لم تُسجّل بعد (بالحجاب 2ن / بدون حجاب 1ن)" : "لم تُسجّل بعد (2 نقاط)";
           if (entry) {
-            statusTxt = entry.mode
-              ? `مسجلة: ${entry.mode} (+${entry.pts} نقاط)`
-              : `مسجلة: منجزة (+${entry.pts} نقاط)`;
+            statusTxt = entry.mode ? `مسجلة: ${entry.mode} (+${entry.pts} نقاط)` : `مسجلة: منجزة (+${entry.pts} نقاط)`;
           }
           info.innerHTML = `<div class="task-title" style="font-size:0.88rem;">${pr.label}</div><div class="task-pts">${statusTxt}</div>`;
 
@@ -822,12 +929,15 @@
         const child = getChild();
         syncPrayerTaskState(child);
         const doneCount = child.tasks.filter((t) => t.done).length;
+        const allDone = child.tasks.length > 0 && doneCount === child.tasks.length;
+
         el("st-points").textContent = `${child.points} نقطة`;
         el("st-yellow").textContent = `${child.yellowCards}`;
-        el("st-done").textContent = `${doneCount} / ${child.tasks.length}`;
+        el("st-red").textContent = `${child.redCards}`;
+        el("next-batch-box").style.display = allDone ? "flex" : "none";
 
         const pct = Math.min(100, Math.max(0, Math.round((child.points / Math.max(1, child.weeklyGoal)) * 100)));
-        el("goal-label").textContent = `التقدم نحو هدف الأسبوع (${child.weeklyGoal} نقطة): ${pct}%`;
+        el("goal-label").textContent = `التقدم نحو هدف الأسبوع (${child.weeklyGoal} نقطة): ${pct}% · إنجاز المهام: ${doneCount}/${child.tasks.length}`;
         el("goal-bar").style.width = `${pct}%`;
 
         const container = el("tasks-container");
@@ -862,10 +972,59 @@
             head.appendChild(togglePrayerBtn);
             block.appendChild(head);
             block.appendChild(buildPrayerPanel(child, task));
-          } else {
+          } else if (task.isQuran) {
+            const pages = task.pages || 0;
+            const rate = task.ptsPerPage || 2;
+            const totalQuranPts = pages * rate;
             left.innerHTML = `
               <div class="task-title">${task.title}</div>
-              <div class="task-pts">+${task.pts} نقاط · ${task.done ? "منجز اليوم" : "بانتظار الإنجاز"}</div>
+              <div class="task-pts">الصفحات اليوم: ${pages} صفحة · المجموع: ${totalQuranPts} نقطة (كل صفحة = ${rate} نقاط)</div>
+            `;
+
+            const qActions = document.createElement("div");
+            qActions.className = "btn-row";
+
+            const addPageBtn = document.createElement("button");
+            addPageBtn.type = "button";
+            addPageBtn.className = "success";
+            addPageBtn.textContent = `+1 صفحة (+${rate})`;
+            addPageBtn.addEventListener("click", () => {
+              task.pages = (task.pages || 0) + 1;
+              task.done = true;
+              child.points += rate;
+              pushLog(child, `صفحة قرآن (المجموع ${task.pages} ص = ${task.pages * rate}ن) (+${rate})`);
+              saveState();
+              renderTasks();
+              renderRewards();
+              el("action-msg").textContent = `تم تسجيل صفحة قرآن إضافية (+${rate} نقاط) لـ ${child.name}. المجموع: ${task.pages} صفحات (${task.pages * rate} نقطة).`;
+            });
+
+            const subPageBtn = document.createElement("button");
+            subPageBtn.type = "button";
+            subPageBtn.disabled = pages <= 0;
+            subPageBtn.textContent = `-1 صفحة (-${rate})`;
+            subPageBtn.addEventListener("click", () => {
+              if ((task.pages || 0) <= 0) return;
+              task.pages -= 1;
+              task.done = task.pages > 0;
+              child.points = Math.max(0, child.points - rate);
+              pushLog(child, `تراجع صفحة قرآن (-${rate})`);
+              saveState();
+              renderTasks();
+              renderRewards();
+              el("action-msg").textContent = `تم خصم صفحة قرآن (-${rate} نقاط) لـ ${child.name}.`;
+            });
+
+            qActions.appendChild(addPageBtn);
+            qActions.appendChild(subPageBtn);
+            head.appendChild(left);
+            head.appendChild(qActions);
+            block.appendChild(head);
+          } else {
+            const ptsVal = task.pts || 10;
+            left.innerHTML = `
+              <div class="task-title">${task.title}</div>
+              <div class="task-pts">+${ptsVal} نقاط · ${task.done ? "منجز" : "بانتظار الإنجاز"}</div>
             `;
 
             if (task.hasIndicators && Array.isArray(task.indicators)) {
@@ -892,13 +1051,13 @@
             actionBtn.addEventListener("click", () => {
               if (!task.done) {
                 task.done = true;
-                child.points += task.pts;
-                pushLog(child, `إنجاز: ${task.title} (+${task.pts})`);
-                el("action-msg").textContent = `تم تسجيل "${task.title}" (+${task.pts} نقاط) لـ ${child.name}.`;
+                child.points += ptsVal;
+                pushLog(child, `إنجاز: ${task.title} (+${ptsVal})`);
+                el("action-msg").textContent = `تم تسجيل "${task.title}" (+${ptsVal} نقاط) لـ ${child.name}.`;
               } else {
                 task.done = false;
-                child.points = Math.max(0, child.points - task.pts);
-                pushLog(child, `تراجع عن إنجاز: ${task.title} (-${task.pts})`);
+                child.points = Math.max(0, child.points - ptsVal);
+                pushLog(child, `تراجع عن إنجاز: ${task.title} (-${ptsVal})`);
                 el("action-msg").textContent = `تم إلغاء إنجاز "${task.title}" لـ ${child.name}.`;
               }
               saveState();
@@ -959,7 +1118,130 @@
         el("admin-controls").style.display = state.unlocked ? "block" : "none";
         el("goal-input").value = child.weeklyGoal;
         el("points-input").value = child.points;
+
+        const selectEl = el("edit-task-select");
+        const prevSelected = selectEl.value;
+        selectEl.innerHTML = `<option value="">-- مهمة جديدة --</option>`;
+        child.tasks.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          const ptsLabel = t.isQuran ? `${t.ptsPerPage || 2}ن/صفحة` : `${t.pts || 10}ن`;
+          opt.textContent = `${t.title} (${ptsLabel})`;
+          selectEl.appendChild(opt);
+        });
+        if (prevSelected && child.tasks.some((t) => t.id === prevSelected)) {
+          selectEl.value = prevSelected;
+        }
+
+        const listBox = el("manage-tasks-list");
+        listBox.innerHTML = "";
+        child.tasks.forEach((t) => {
+          const row = document.createElement("div");
+          row.className = "manage-task-row";
+          const ptsDesc = t.isQuran ? `${t.ptsPerPage || 2} نقاط لكل صفحة` : `${t.pts || 10} نقاط`;
+          row.innerHTML = `<div><div class="task-title">${t.title}</div><div class="task-pts">${ptsDesc}</div></div>`;
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.textContent = "تعديل";
+          editBtn.addEventListener("click", () => {
+            selectEl.value = t.id;
+            el("task-title-input").value = t.title;
+            el("task-pts-input").value = t.isQuran ? (t.ptsPerPage || 2) : (t.pts || 10);
+          });
+
+          row.appendChild(editBtn);
+
+          if (!t.isPrayer && !t.isQuran) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "danger";
+            delBtn.textContent = "حذف";
+            delBtn.addEventListener("click", () => {
+              if (t.done) {
+                child.points = Math.max(0, child.points - (t.pts || 10));
+              }
+              child.tasks = child.tasks.filter((item) => item.id !== t.id);
+              pushLog(child, `حذف مهمة: ${t.title}`);
+              saveState();
+              renderTasks();
+              renderAdmin();
+              el("admin-msg").textContent = `تم حذف المهمة "${t.title}".`;
+            });
+            row.appendChild(delBtn);
+          }
+
+          listBox.appendChild(row);
+        });
       }
+
+      el("edit-task-select").addEventListener("change", () => {
+        const child = getChild();
+        const chosenId = el("edit-task-select").value;
+        if (!chosenId) {
+          el("task-title-input").value = "";
+          el("task-pts-input").value = "10";
+          return;
+        }
+        const found = child.tasks.find((t) => t.id === chosenId);
+        if (found) {
+          el("task-title-input").value = found.title;
+          el("task-pts-input").value = found.isQuran ? (found.ptsPerPage || 2) : (found.pts || 10);
+        }
+      });
+
+      el("btn-new-task-mode").addEventListener("click", () => {
+        el("edit-task-select").value = "";
+        el("task-title-input").value = "";
+        el("task-pts-input").value = "10";
+      });
+
+      el("btn-save-task").addEventListener("click", () => {
+        const child = getChild();
+        const titleVal = el("task-title-input").value.trim();
+        const ptsVal = parseInt(el("task-pts-input").value, 10);
+        if (!titleVal || isNaN(ptsVal) || ptsVal < 1) {
+          el("admin-msg").textContent = "أدخل اسم المهمة وعدد النقاط بشكل صحيح.";
+          return;
+        }
+
+        const chosenId = el("edit-task-select").value;
+        if (chosenId) {
+          const target = child.tasks.find((t) => t.id === chosenId);
+          if (target) {
+            if (target.isQuran) {
+              const oldRate = target.ptsPerPage || 2;
+              const pages = target.pages || 0;
+              child.points = Math.max(0, child.points - pages * oldRate + pages * ptsVal);
+              target.ptsPerPage = ptsVal;
+            } else if (!target.isPrayer && target.done) {
+              const oldPts = target.pts || 10;
+              child.points = Math.max(0, child.points - oldPts + ptsVal);
+              target.pts = ptsVal;
+            } else if (!target.isPrayer) {
+              target.pts = ptsVal;
+            }
+            target.title = titleVal;
+            pushLog(child, `تعديل مهمة: ${titleVal}`);
+            el("admin-msg").textContent = `تم تعديل المهمة "${titleVal}" بنجاح.`;
+          }
+        } else {
+          const newTask = {
+            id: `custom_${state.activeChild}_${Date.now()}`,
+            title: titleVal,
+            pts: ptsVal,
+            done: false
+          };
+          child.tasks.push(newTask);
+          pushLog(child, `إضافة مهمة: ${titleVal} (+${ptsVal})`);
+          el("admin-msg").textContent = `تمت إضافة المهمة الجديدة "${titleVal}" (+${ptsVal} نقاط).`;
+        }
+
+        saveState();
+        renderTasks();
+        renderRewards();
+        renderAdmin();
+      });
 
       el("tab-child-mariam").addEventListener("click", () => {
         state.activeChild = "mariam";
@@ -992,16 +1274,23 @@
       el("btn-yellow").addEventListener("click", () => {
         const child = getChild();
         child.yellowCards += 1;
-        if (child.yellowCards === 1) {
-          pushLog(child, "بطاقة صفراء (1) · تنبيه هادئ");
-          el("action-msg").textContent = `بطاقة صفراء رقم ${child.yellowCards} لـ ${child.name}: تنبيه هادئ بدون خصم نقاط.`;
-        } else {
-          child.points = Math.max(0, child.points - 1);
-          pushLog(child, `بطاقة صفراء (${child.yellowCards}) · خصم (-1)`);
-          el("action-msg").textContent = `بطاقة صفراء رقم ${child.yellowCards} لـ ${child.name}: خصم نقطة واحدة (-1) بهدوء.`;
-        }
+        child.points = Math.max(0, child.points - 5);
+        pushLog(child, `بطاقة صفراء (${child.yellowCards}) · خصم (-5)`);
         saveState();
         renderTasks();
+        renderRewards();
+        el("action-msg").textContent = `بطاقة صفراء رقم ${child.yellowCards} لـ ${child.name}: خصم 5 نقاط (-5).`;
+      });
+
+      el("btn-red").addEventListener("click", () => {
+        const child = getChild();
+        child.redCards = (child.redCards || 0) + 1;
+        child.points = Math.max(0, child.points - 10);
+        pushLog(child, `بطاقة حمراء (${child.redCards}) · خصم (-10)`);
+        saveState();
+        renderTasks();
+        renderRewards();
+        el("action-msg").textContent = `بطاقة حمراء رقم ${child.redCards} لـ ${child.name}: خصم 10 نقاط (-10).`;
       });
 
       el("btn-bonus").addEventListener("click", () => {
@@ -1014,17 +1303,52 @@
         renderRewards();
       });
 
+      el("btn-add-new-tasks").addEventListener("click", () => {
+        const child = getChild();
+        child.batchRound = (child.batchRound || 1) + 1;
+        const pool = EXTRA_TASK_POOLS[state.activeChild] || EXTRA_TASK_POOLS.mariam;
+        const baseLabel = pool[(child.batchRound - 2) % pool.length].replace(/\s*\(\+10\)\s*$/, "");
+        const addedTask = {
+          id: `extra_${state.activeChild}_${Date.now()}`,
+          title: `${baseLabel} (دفعة ${child.batchRound})`,
+          pts: 10,
+          done: false
+        };
+        child.tasks.push(addedTask);
+        pushLog(child, `إضافة مهمة جديدة: ${addedTask.title}`);
+        saveState();
+        renderTasks();
+        renderAdmin();
+        el("action-msg").textContent = `تمت إضافة مهمة جديدة لـ ${child.name} (+10 نقاط) دون إنقاص المهام السابقة.`;
+      });
+
       el("btn-reset-week").addEventListener("click", () => {
         const child = getChild();
-        child.points = 0;
+        const carriedBalance = child.points;
+        const nextWeek = (child.batchRound || 1) + 1;
+
+        child.points = carriedBalance;
         child.yellowCards = 0;
-        child.prayers = makeEmptyPrayers();
-        child.tasks.forEach((t) => { t.done = false; });
-        pushLog(child, "أسبوع جديد · الرصيد (0 نقطة)");
+        child.redCards = 0;
+        child.batchRound = nextWeek;
+        resetDailyTasksForChild(child);
+
+        let bonusNote = "";
+        if (carriedBalance > 100) {
+          child.rewards.push({
+            id: `week_bonus_${state.activeChild}_${nextWeek}_${Date.now()}`,
+            title: `إضافة أسبوع 2 (تجاوز 100 نقطة في الأسبوع السابق) - هدية تميّز`,
+            cost: 100
+          });
+          bonusNote = ` وتمت إضافة مكافأة أوتوماتيكية جديدة للأسبوع الثاني لأن الرصيد تجاوز 100 نقطة.`;
+          pushLog(child, `إضافة أوتوماتيكية للأسبوع 2 بعد تجاوز 100 نقطة`);
+        }
+
+        pushLog(child, `أسبوع جديد · الرصيد المرحّل (${carriedBalance} نقطة)`);
         saveState();
         renderTasks();
         renderRewards();
-        el("action-msg").textContent = `بدأ أسبوع جديد لـ ${child.name} برصيد 0 نقطة.`;
+        el("action-msg").textContent = `بدأ أسبوع جديد لـ ${child.name} برصيد مرحّل ${carriedBalance} نقطة.${bonusNote}`;
       });
 
       el("btn-unlock").addEventListener("click", () => {
