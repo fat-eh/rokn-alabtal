@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ركن الأبطال" />
+  <title>ركن الأبطال</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: rgba(16, 25, 45, 0.84);
+      --card-2: rgba(25, 39, 69, 0.88);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.2);
+      --warn: #eab308;
+      --bad: #dc2626;
+      --bg-opacity: 0.34;
+      --overlay: rgba(7, 13, 25, 0.48);
+    }
+
+    body.light-mode {
+      --bg: #f1f5f9;
+      --card: rgba(255, 255, 255, 0.82);
+      --card-2: rgba(241, 245, 249, 0.9);
+      --border: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --muted: #334155;
+      --accent: #0284c7;
+      --ok-bg: rgba(22, 163, 74, 0.15);
+      --bg-opacity: 0.3;
+      --overlay: rgba(248, 250, 252, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 12px 12px 88px 12px;
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .child-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: var(--bg-opacity);
+      transition: opacity 0.25s ease;
+    }
+
+    .child-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--overlay);
+      backdrop-filter: blur(1.5px);
+      transition: background 0.25s ease;
+    }
+
+    /* خلفية مريم — Sofia */
+    body.theme-sofia .child-bg-layer {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 1200'%3E%3Cdefs%3E%3ClinearGradient id='sofiaGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234c1d95'/%3E%3Cstop offset='50%25' stop-color='%237e22ce'/%3E%3Cstop offset='100%25' stop-color='%23db2777'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='1200' fill='url(%23sofiaGrad)'/%3E%3Ccircle cx='660' cy='190' r='175' fill='%23f5d0fe' fill-opacity='0.28'/%3E%3Ccircle cx='150' cy='960' r='225' fill='%23fde047' fill-opacity='0.22'/%3E%3Cg transform='translate(400,295)' fill='none' stroke='%23fde047' stroke-opacity='0.65' stroke-width='8'%3E%3Cpath d='M-135,48 L-160,-48 L-68,12 L0,-78 L68,12 L160,-48 L135,48 Z'/%3E%3Ccircle cx='0' cy='-95' r='13' fill='%23fde047' fill-opacity='0.65'/%3E%3Ccircle cx='-160' cy='-65' r='10' fill='%23f472b6' fill-opacity='0.7'/%3E%3Ccircle cx='160' cy='-65' r='10' fill='%23f472b6' fill-opacity='0.7'/%3E%3C/g%3E%3Cg fill='%23fef08a' fill-opacity='0.55'%3E%3Cpolygon points='130,220 138,242 162,242 143,256 150,278 130,264 110,278 117,256 98,242 122,242'/%3E%3Cpolygon points='650,520 656,536 673,536 659,546 664,562 650,552 636,562 641,546 627,536 644,536'/%3E%3Cpolygon points='210,740 215,753 228,753 217,761 221,774 210,766 199,774 203,761 192,753 205,753'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* خلفية وليد — Superman */
+    body.theme-superman .child-bg-layer {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 1200'%3E%3Cdefs%3E%3ClinearGradient id='supGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='55%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='1200' fill='url(%23supGrad)'/%3E%3Cline x1='0' y1='260' x2='800' y2='160' stroke='%23ef4444' stroke-opacity='0.42' stroke-width='15'/%3E%3Cline x1='0' y1='310' x2='800' y2='210' stroke='%23facc15' stroke-opacity='0.36' stroke-width='9'/%3E%3Cg transform='translate(400,335)'%3E%3Cpolygon points='0,-140 160,-58 114,98 0,170 -114,98 -160,-58' fill='%23facc15' fill-opacity='0.34' stroke='%23ef4444' stroke-opacity='0.65' stroke-width='9'/%3E%3Cpolygon points='0,-108 122,-44 85,78 0,136 -85,78 -122,-44' fill='%23dc2626' fill-opacity='0.42'/%3E%3Cpath d='M-78,-36 L78,-36 L58,-5 L-16,-5 L-32,16 L54,16 L26,80 L-58,80 L-34,40 L-75,40 Z' fill='%23facc15' fill-opacity='0.62'/%3E%3C/g%3E%3Ccircle cx='140' cy='860' r='155' fill='%23ef4444' fill-opacity='0.24'/%3E%3Ccircle cx='660' cy='940' r='185' fill='%23facc15' fill-opacity='0.24'/%3E%3C/svg%3E");
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title { font-size: 1.15rem; font-weight: 900; margin: 0; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .child-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .child-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .child-btn.active.sofia-tab {
+      background: linear-gradient(135deg, #7e22ce, #db2777);
+      border-color: #f5d0fe;
+      color: #ffffff;
+    }
+
+    .child-btn.active.superman-tab {
+      background: linear-gradient(135deg, #1d4ed8, #dc2626);
+      border-color: #fde047;
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 800; margin: 0 0 10px 0; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .stat-box span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .stat-box strong { font-size: 1.05rem; }
+
+    .progress-wrap {
+      background: var(--card-2);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .task-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-item.done {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .task-title { font-weight: 800; font-size: 0.94rem; }
+    .task-pts { font-size: 0.78rem; color: var(--muted); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+    button.success { background: var(--ok); border-color: var(--ok); color: #ffffff; }
+    button.warn { background: var(--warn); border-color: var(--warn); color: #0f172a; }
+
+    .indicators-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    .indicators-box.open { display: block; }
+    .indicators-box ul { margin: 4px 0 0 0; padding-right: 18px; }
+    .indicators-box li { margin-bottom: 4px; }
+
+    .reward-item, .log-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px;
+      gap: 6px;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .bottom-nav button { padding: 9px 6px; font-size: 0.84rem; }
+    .bottom-nav button.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body class="theme-sofia">
+  <div class="child-bg-layer" aria-hidden="true"></div>
+  <div class="child-bg-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">ركن الأبطال</h1>
+      <div class="brand-sub" id="hero-subtitle">عالم Sofia · 7 سنوات</div>
+    </div>
+    <button id="btn-light" type="button">إضاءة: داكن</button>
+  </header>
+
+  <div class="child-switcher">
+    <button id="tab-child-mariam" type="button" class="child-btn sofia-tab active">مريم (7 سنوات)</button>
+    <button id="tab-child-walid" type="button" class="child-btn superman-tab">وليد (5 سنوات)</button>
+  </div>
+
+  <section id="view-tasks" class="view active">
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box"><span>الرصيد الحالي</span><strong id="st-points">0 نقطة</strong></div>
+        <div class="stat-box"><span>بطاقات صفراء اليوم</span><strong id="st-yellow">0 / 2</strong></div>
+        <div class="stat-box"><span>إنجاز اليوم</span><strong id="st-done">0 / 5</strong></div>
+      </div>
+      <div class="note" id="goal-label">التقدم نحو هدف الأسبوع: 0%</div>
+      <div class="progress-wrap"><div id="goal-bar" class="progress-bar"></div></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button id="btn-yellow" type="button" class="warn">بطاقة صفراء (تنبيه هادئ)</button>
+        <button id="btn-bonus" type="button" class="success">+2 مبادرة طيبة</button>
+        <button id="btn-reset-day" type="button">بداية يوم جديد</button>
+      </div>
+      <div id="action-msg" class="note"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">المهام والإنجازات اليومية</h2>
+      <div id="tasks-container"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">سجل النشاط الأخير</h2>
+      <div id="logs-container" class="note">لا توجد حركات مسجلة بعد اليوم.</div>
+    </div>
+  </section>
+
+  <section id="view-rewards" class="view">
+    <div class="card">
+      <h2 class="card-title">المكافآت اليومية والأسبوعية</h2>
+      <div id="rewards-container"></div>
+      <div id="reward-msg" class="note"></div>
+    </div>
+  </section>
+
+  <section id="view-manage" class="view">
+    <div class="card">
+      <h2 class="card-title">إدارة الرصيد والهدف (بقفل PIN)</h2>
+      <div id="pin-lock-box">
+        <label for="pin-input">أدخل رمز PIN (الافتراضي: 1234)</label>
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="1234" />
+        <div class="btn-row" style="margin-top:10px;">
+          <button id="btn-unlock" type="button" class="primary">فتح الإدارة</button>
+        </div>
+        <div id="pin-msg" class="note"></div>
+      </div>
+
+      <div id="admin-controls" style="display:none; margin-top:10px;">
+        <label for="goal-input">الهدف الأسبوعي للنقاط</label>
+        <input id="goal-input" type="number" min="10" step="5" />
+        <label for="points-input" style="margin-top:10px; display:block;">تعديل الرصيد الحالي مباشرة</label>
+        <input id="points-input" type="number" min="0" step="1" />
+        <div class="btn-row" style="margin-top:12px;">
+          <button id="btn-save-admin" type="button" class="primary">حفظ التعديلات</button>
+          <button id="btn-lock" type="button">قفل الإدارة</button>
+        </div>
+        <div id="admin-msg" class="note"></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button type="button" data-nav="view-tasks" class="active">المهام</button>
+    <button type="button" data-nav="view-rewards">المكافآت</button>
+    <button type="button" data-nav="view-manage">الإدارة</button>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "rukn_al_abtal_pwa_v1";
+      const PIN_CODE = "1234";
+
+      try {
+        const manifest = {
+          name: "ركن الأبطال",
+          short_name: "ركن الأبطال",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#070d19",
+          theme_color: "#0b1120",
+          dir: "rtl",
+          lang: "ar"
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+
+      const INITIAL_STATE = {
+        activeChild: "mariam",
+        lightMode: false,
+        unlocked: false,
+        children: {
+          mariam: {
+            name: "مريم",
+            subtitle: "عالم Sofia · 7 سنوات",
+            themeClass: "theme-sofia",
+            points: 12,
+            yellowCards: 0,
+            weeklyGoal: 45,
+            logs: [],
+            tasks: [
+              { id: "m_prayer", title: "الصلوات في وقتها", pts: 3, done: false },
+              {
+                id: "m_self_rel",
+                title: "الاعتماد على النفس والثبات الانفعالي",
+                pts: 3,
+                done: false,
+                hasIndicators: true,
+                indicators: [
+                  "الاستقلالية والمبادرة: إنجاز المهام الشخصية اليومية ذاتياً وبثقة دون تردد أو اتكالية غير مبررة.",
+                  "الشجاعة وتجاوز المخاوف: مواجهة المواقف الاعتيادية والجديدة بهدوء وثبات، والتعبير بالكلمات الواضحة بدلاً من الخوف.",
+                  "ضبط الانفعالات والتعبير الهادئ: التحلي بالهدوء وتجنب التذمر أو البكاء غير المبرر عند طلب الأشياء أو مواجهة المواقف البسيطة."
+                ]
+              },
+              { id: "m_study", title: "إنجاز الواجبات المدرسية بتركيز", pts: 3, done: false },
+              { id: "m_room", title: "ترتيب الغرفة والحقيبة المدرسية", pts: 2, done: false },
+              { id: "m_help", title: "مساعدة الأم أو الأخ في البيت", pts: 2, done: false }
+            ],
+            rewards: [
+              { id: "mr1", title: "قصة ما قبل النوم باختيار مريم", type: "يومية", cost: 8 },
+              { id: "mr2", title: "20 دقيقة نشاط أو كرتون مفضل", type: "يومية", cost: 12 },
+              { id: "mr3", title: "نزهة عائلية أو اختيار حلوى نهاية الأسبوع", type: "أسبوعية", cost: 45 }
+            ]
+          },
+          walid: {
+            name: "وليد",
+            subtitle: "عالم Superman · 5 سنوات",
+            themeClass: "theme-superman",
+            points: 10,
+            yellowCards: 0,
+            weeklyGoal: 40,
+            logs: [],
+            tasks: [
+              { id: "w_prayer", title: "الصلوات والأذكار في وقتها", pts: 2, done: false },
+              { id: "w_hygiene", title: "غسل الأسنان واليدين والوجه بانتظام", pts: 2, done: false },
+              { id: "w_toys", title: "جمع الألعاب بعد اللعب", pts: 2, done: false },
+              { id: "w_listen", title: "الاستماع بهدوء والالتزام بالتعليمات", pts: 2, done: false },
+              { id: "w_kind", title: "الرفق وحسن التعامل مع مريم", pts: 2, done: false }
+            ],
+            rewards: [
+              { id: "wr1", title: "قصة بطل ما قبل النوم", type: "يومية", cost: 8 },
+              { id: "wr2", title: "وقت لعب إضافي بالألعاب المفضلة", type: "يومية", cost: 10 },
+              { id: "wr3", title: "خرجة عائلية أو نشاط مميز نهاية الأسبوع", type: "أسبوعية", cost: 40 }
+            ]
+          }
+        }
+      };
+
+      const memFallback = {};
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        try {
+          if (memFallback[STORAGE_KEY]) return JSON.parse(memFallback[STORAGE_KEY]);
+        } catch (_) {}
+        return JSON.parse(JSON.stringify(INITIAL_STATE));
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {
+          memFallback[STORAGE_KEY] = JSON.stringify(state);
+        }
+      }
+
+      function pushLog(child, text) {
+        if (!Array.isArray(child.logs)) child.logs = [];
+        const timeStr = new Date().toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" });
+        child.logs.unshift(`${text} · ${timeStr}`);
+        child.logs = child.logs.slice(0, 6);
+      }
+
+      let state = loadState();
+      const openIndicators = {};
+      const el = (id) => document.getElementById(id);
+
+      function getChild() {
+        return state.children[state.activeChild] || state.children.mariam;
+      }
+
+      function applyBodyClasses() {
+        const child = getChild();
+        document.body.classList.remove("theme-sofia", "theme-superman", "light-mode");
+        document.body.classList.add(child.themeClass);
+        if (state.lightMode) document.body.classList.add("light-mode");
+        el("hero-subtitle").textContent = child.subtitle;
+        el("btn-light").textContent = state.lightMode ? "إضاءة: فاتح" : "إضاءة: داكن";
+        el("tab-child-mariam").classList.toggle("active", state.activeChild === "mariam");
+        el("tab-child-walid").classList.toggle("active", state.activeChild === "walid");
+      }
+
+      function renderLogs(child) {
+        const logsBox = el("logs-container");
+        if (!child.logs || child.logs.length === 0) {
+          logsBox.innerHTML = `<div class="note">لا توجد حركات مسجلة لـ ${child.name} بعد.</div>`;
+          return;
+        }
+        logsBox.innerHTML = child.logs.map((entry) => `<div class="log-item"><span class="task-pts">${entry}</span></div>`).join("");
+      }
+
+      function renderTasks() {
+        const child = getChild();
+        const doneCount = child.tasks.filter((t) => t.done).length;
+        el("st-points").textContent = `${child.points} نقطة`;
+        el("st-yellow").textContent = `${child.yellowCards} / 2`;
+        el("st-done").textContent = `${doneCount} / ${child.tasks.length}`;
+
+        const pct = Math.min(100, Math.max(0, Math.round((child.points / Math.max(1, child.weeklyGoal)) * 100)));
+        el("goal-label").textContent = `التقدم نحو هدف الأسبوع (${child.weeklyGoal} نقطة): ${pct}%`;
+        el("goal-bar").style.width = `${pct}%`;
+
+        const container = el("tasks-container");
+        container.innerHTML = "";
+
+        child.tasks.forEach((task) => {
+          const item = document.createElement("div");
+          item.className = `task-item ${task.done ? "done" : ""}`;
+
+          const left = document.createElement("div");
+          left.style.flex = "1";
+          left.innerHTML = `
+            <div class="task-title">${task.title}</div>
+            <div class="task-pts">+${task.pts} نقاط · ${task.done ? "منجز اليوم" : "بانتظار الإنجاز"}</div>
+          `;
+
+          if (task.hasIndicators && Array.isArray(task.indicators)) {
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.style.marginTop = "6px";
+            toggleBtn.textContent = openIndicators[task.id] ? "إخفاء المؤشرات" : "عرض المؤشرات";
+            toggleBtn.addEventListener("click", () => {
+              openIndicators[task.id] = !openIndicators[task.id];
+              renderTasks();
+            });
+            left.appendChild(toggleBtn);
+
+            const box = document.createElement("div");
+            box.className = `indicators-box ${openIndicators[task.id] ? "open" : ""}`;
+            box.innerHTML = `<strong>مؤشرات المتابعة (${child.name}):</strong><ul>${task.indicators.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+            left.appendChild(box);
+          }
+
+          const actionBtn = document.createElement("button");
+          actionBtn.type = "button";
+          actionBtn.className = task.done ? "" : "success";
+          actionBtn.textContent = task.done ? "إلغاء" : "إنجاز";
+          actionBtn.addEventListener("click", () => {
+            if (!task.done) {
+              task.done = true;
+              child.points += task.pts;
+              pushLog(child, `إنجاز: ${task.title} (+${task.pts})`);
+              el("action-msg").textContent = `تم تسجيل "${task.title}" (+${task.pts} نقاط) لـ ${child.name}.`;
+            } else {
+              task.done = false;
+              child.points = Math.max(0, child.points - task.pts);
+              pushLog(child, `تراجع عن إنجاز: ${task.title} (-${task.pts})`);
+              el("action-msg").textContent = `تم إلغاء إنجاز "${task.title}" لـ ${child.name}.`;
+            }
+            saveState();
+            renderTasks();
+          });
+
+          item.appendChild(left);
+          item.appendChild(actionBtn);
+          container.appendChild(item);
+        });
+
+        renderLogs(child);
+      }
+
+      function renderRewards() {
+        const child = getChild();
+        const container = el("rewards-container");
+        container.innerHTML = "";
+
+        child.rewards.forEach((rw) => {
+          const row = document.createElement("div");
+          row.className = "reward-item";
+          const canRedeem = child.points >= rw.cost;
+          row.innerHTML = `
+            <div>
+              <div class="task-title">${rw.title}</div>
+              <div class="task-pts">مكافأة ${rw.type} · تتطلب ${rw.cost} نقطة (رصيدك: ${child.points})</div>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = canRedeem ? "primary" : "";
+          btn.disabled = !canRedeem;
+          btn.textContent = "استبدال";
+          btn.addEventListener("click", () => {
+            if (child.points < rw.cost) return;
+            child.points -= rw.cost;
+            pushLog(child, `مكافأة: ${rw.title} (-${rw.cost})`);
+            saveState();
+            renderRewards();
+            renderTasks();
+            el("reward-msg").textContent = `تم استبدال "${rw.title}" لـ ${child.name}.`;
+          });
+          row.appendChild(btn);
+          container.appendChild(row);
+        });
+      }
+
+      function renderAdmin() {
+        const child = getChild();
+        el("pin-lock-box").style.display = state.unlocked ? "none" : "block";
+        el("admin-controls").style.display = state.unlocked ? "block" : "none";
+        el("goal-input").value = child.weeklyGoal;
+        el("points-input").value = child.points;
+      }
+
+      el("tab-child-mariam").addEventListener("click", () => {
+        state.activeChild = "mariam";
+        el("action-msg").textContent = "";
+        el("reward-msg").textContent = "";
+        saveState();
+        applyBodyClasses();
+        renderTasks();
+        renderRewards();
+        renderAdmin();
+      });
+
+      el("tab-child-walid").addEventListener("click", () => {
+        state.activeChild = "walid";
+        el("action-msg").textContent = "";
+        el("reward-msg").textContent = "";
+        saveState();
+        applyBodyClasses();
+        renderTasks();
+        renderRewards();
+        renderAdmin();
+      });
+
+      el("btn-light").addEventListener("click", () => {
+        state.lightMode = !state.lightMode;
+        saveState();
+        applyBodyClasses();
+      });
+
+      el("btn-yellow").addEventListener("click", () => {
+        const child = getChild();
+        child.yellowCards += 1;
+        if (child.yellowCards <= 1) {
+          pushLog(child, "بطاقة صفراء أولى (تنبيه هادئ 0)");
+          el("action-msg").textContent = `بطاقة صفراء أولى (تنبيه هادئ) لـ ${child.name} بدون خصم نقاط.`;
+        } else {
+          child.points = Math.max(0, child.points - 1);
+          pushLog(child, `بطاقة صفراء رقم ${child.yellowCards} (-1)`);
+          el("action-msg").textContent = `بطاقة صفراء رقم ${child.yellowCards} لـ ${child.name}: خصم نقطة واحدة (-1) بهدوء.`;
+        }
+        saveState();
+        renderTasks();
+      });
+
+      el("btn-bonus").addEventListener("click", () => {
+        const child = getChild();
+        child.points += 2;
+        pushLog(child, "مبادرة طيبة (+2)");
+        el("action-msg").textContent = `مبادرة طيبة إضافية (+2 نقاط) لـ ${child.name}.`;
+        saveState();
+        renderTasks();
+      });
+
+      el("btn-reset-day").addEventListener("click", () => {
+        const child = getChild();
+        child.tasks.forEach((t) => { t.done = false; });
+        child.yellowCards = 0;
+        pushLog(child, "بداية يوم جديد");
+        saveState();
+        renderTasks();
+        el("action-msg").textContent = `تمت تهيئة مهام اليوم والبطاقات الصفراء لـ ${child.name}.`;
+      });
+
+      el("btn-unlock").addEventListener("click", () => {
+        if (el("pin-input").value.trim() === PIN_CODE) {
+          state.unlocked = true;
+          el("pin-msg").textContent = "";
+          el("pin-input").value = "";
+          saveState();
+          renderAdmin();
+        } else {
+          el("pin-msg").textContent = "رمز PIN غير صحيح.";
+        }
+      });
+
+      el("btn-lock").addEventListener("click", () => {
+        state.unlocked = false;
+        saveState();
+        renderAdmin();
+      });
+
+      el("btn-save-admin").addEventListener("click", () => {
+        const child = getChild();
+        const goalVal = parseInt(el("goal-input").value, 10);
+        const ptsVal = parseInt(el("points-input").value, 10);
+        if (!isNaN(goalVal) && goalVal >= 10) {
+          child.weeklyGoal = goalVal;
+        }
+        if (!isNaN(ptsVal) && ptsVal >= 0) {
+          child.points = ptsVal;
+        }
+        pushLog(child, `تحديث الإدارة: الرصيد ${child.points} · الهدف ${child.weeklyGoal}`);
+        saveState();
+        renderTasks();
+        renderRewards();
+        el("admin-msg").textContent = `تم حفظ إعدادات ${child.name} بنجاح.`;
+      });
+
+      document.querySelectorAll(".bottom-nav button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.getAttribute("data-nav");
+          document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+          el(target).classList.add("active");
+          if (target === "view-rewards") renderRewards();
+          if (target === "view-manage") renderAdmin();
+        });
+      });
+
+      applyBodyClasses();
+      renderTasks();
+      renderRewards();
+      renderAdmin();
+    })();
+  </script>
+</body>
+</html>
